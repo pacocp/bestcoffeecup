@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best Coffee Cup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday craft: a calm, expert barista talking you through it
+   IDEA the brew card a specialty roaster tucks into the bag, recomputed live for your beans
+   PICTURE the chosen brewer drawn large, filled with coffee the colour of your roast, over a grind ruler
+   COLOUR coffee-cherry red band, white ground, roasted brown ink, leaf green accent for the marker
+   TYPE Fraunces 800 for numbers and titles + Work Sans for text
+   LAYOUT laptop: form column left, brew card right with picture beside the numbers; phone: title, brew card, form, steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100d);--ink:light-dark(#22150f,#f3ebe5);--mute:light-dark(#6e5c52,#b9a89d);--cherry:light-dark(#a8141f,#8f1820);--panel:light-dark(#f8f2ed,#211814);--line:light-dark(#e8ddd4,#3a2c25);--leaf:light-dark(#17683f,#5cc98d);--roast:light-dark(#4a2a1c,#d9a98a);--cup:light-dark(#fff,#2b201b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--cherry);color:#fff;padding-bottom:clamp(64px,7vw,96px)}
+header h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance}
+header p{margin:10px 0 0;max-width:62ch;color:#ffe9e6}
+.main{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-areas:"form card" "form steps";gap:24px;max-width:1240px;margin:-56px auto 0;padding:0 max(5vw,16px) 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+#form{grid-area:form;align-self:start;position:sticky;top:16px}
+#card{grid-area:card;background:var(--cup);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
+#steps{grid-area:steps}
+h2{font-size:26px;font-weight:800}
+h3{font-size:19px;font-weight:600;margin-bottom:10px}
+label,.lab{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.lab:first-child,label:first-child{margin-top:0}
+select,input[type=number],input[type=text]{width:100%;font:16px "Work Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0;font-weight:500;padding:9px 12px;border:1px solid var(--line);border-radius:99px;cursor:pointer;background:var(--bg);min-height:40px;display:flex;align-items:center}
+.seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+label{outline:3px solid var(--leaf);outline-offset:2px}
+input[type=range]{width:100%;appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--track,var(--line))}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--track,var(--line))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+#roast{--track:linear-gradient(90deg,#c9925c,#9a5a2c,#6b3a22,#43231a,#22110c)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px;margin-bottom:4px}
+.val{float:right;font-weight:500;color:var(--mute)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500;margin-top:16px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--leaf)}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.prof{margin-top:10px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.prof b{display:block}
+.prof .btn{margin-top:8px;min-height:38px;font-size:14px}
+.lbl{padding:18px 24px 14px;border-bottom:1px solid var(--line)}
+.lbl h2{font-size:clamp(24px,3vw,30px)}
+.lbl p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.lbl .tn{color:var(--ink);font-style:italic}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--leaf);text-decoration:underline;cursor:pointer;min-height:0}
+.btn{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.tab{font:inherit;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:14px 8px 10px;cursor:pointer;text-align:center;min-height:56px}
+.tab b{display:block;font:600 17px Fraunces,Georgia,serif;color:var(--ink)}
+.tab[aria-selected=true]{border-bottom-color:var(--cherry);background:var(--panel)}
+.dots{font-size:12px;letter-spacing:2px;color:var(--leaf);white-space:nowrap}
+.best{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--leaf);border-radius:99px;padding:0 7px;margin-left:4px;letter-spacing:0}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px;padding:20px 24px 8px}
+.fig{position:relative;min-height:330px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;align-content:center}
+.k{font-size:14px;color:var(--mute)}
+.big{font-size:clamp(30px,3.6vw,44px);font-weight:800;white-space:nowrap}
+.big .w{font-size:.62em;white-space:normal;display:inline-block;line-height:1.1}
+.big small{font-size:.5em;font-weight:600;margin-left:2px}
+.sub{font-size:14px;color:var(--mute)}
+.step{display:inline-flex;gap:6px;margin-top:6px}
+.step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.ruler{padding:6px 24px 22px}
+.bar{position:relative;height:42px;display:flex;margin-top:30px}
+.bar span:first-child{border-radius:8px 0 0 8px}
+.bar span:last-of-type{border-radius:0 8px 8px 0}
+.bar span{flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;white-space:nowrap}
+.mk{position:absolute;top:-30px;transform:translateX(-50%);transition:left .5s ease;display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:600;white-space:nowrap}
+.mk i{width:3px;height:60px;background:var(--leaf);border-radius:2px;margin-top:2px}
+.grinders{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:14px;color:var(--mute)}
+.grinders b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 24px 22px}
+#steps{display:grid;gap:24px}
+ol.list{list-style:none;margin:0;padding:0}
+ol.list li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+ol.list li:first-child{border-top:0}
+.t{font:800 22px Fraunces,Georgia,serif;white-space:nowrap;color:var(--cherry)}
+:root[data-theme=dark] .t{color:#ff8a8f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .t{color:#ff8a8f}}
+.t2{display:block;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+ul.why{margin:0;padding-left:1.1em}
+ul.why li{margin:6px 0}
+.fix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:15px}
+.fix b{white-space:nowrap}
+.rest{padding:10px 14px;border-radius:10px;font-size:15px;margin-top:4px;background:color-mix(in srgb,var(--leaf) 12%,transparent)}
+.rest.warn{background:color-mix(in srgb,var(--cherry) 14%,transparent)}
+.ref{background:var(--panel);border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px}
+.tips p{margin:6px 0 0;font-size:15px}
+.about{border-top:1px solid var(--line)}
+.abt{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px}
+.abt p{max-width:62ch}
+.abt a{color:var(--ink)}
+.plinks{display:flex;flex-wrap:wrap;gap:8px}
+.plinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-weight:600;font-size:15px}
+.plinks a:hover{border-color:var(--ink)}
+.src{list-style:none;margin:0;padding:0;columns:2 280px;column-gap:28px;font-size:15px}
+.src li{break-inside:avoid;padding:7px 0;border-top:1px solid var(--line)}
+.src span{display:block;font-size:13px;color:var(--mute)}
+@media(max-width:800px){.abt{grid-template-columns:1fr;gap:24px}}
+footer{font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+.drip{animation:drip 1.3s linear infinite}
+@keyframes drip{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(26px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.drip{animation:none}.mk{transition:none}}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"card" "form" "steps"}#form{position:static}.tips{grid-template-columns:1fr}}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding:16px}.fig{min-height:230px}.two{grid-template-columns:1fr}.ruler,.acts{padding-left:16px;padding-right:16px}.tab{padding:10px 2px}.tab b{font-size:15px}.bar span{font-size:12px}.bar span.x{font-size:0}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.lang{display:flex;border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:3px;flex:none}
+.lang button{font:600 14px "Work Sans",sans-serif;color:#fff;background:none;border:0;border-radius:99px;min-height:38px;padding:0 14px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#a8141f}
+.lang button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap hdr">
+    <div>
+      <h1>Best Coffee Cup</h1>
+      <p data-es="Best coffee cup te ayuda a sacar lo máximo de tu café. Calcula molienda, temperatura, proporción y tiempos para espresso, V60, AeroPress y cafetera moka, y explica cada ajuste.">Best coffee cup helps you get the most out of your coffee. It calculates grind, temperature, ratio and timing for espresso, V60, AeroPress and moka pot, and explains each adjustment.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" lang="en">English</button>
+      <button type="button" data-lang="es" lang="es">Español</button>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <form id="form" class="panel" autocomplete="off">
+    <h2 style="margin-bottom:16px" data-es="Tu café">Your coffee</h2>
+    <label for="name"><span data-es="Nombre del café">Coffee name</span> <span class="val" data-es="opcional">optional</span></label>
+    <input type="text" id="name" placeholder="e.g. Finca El Paraíso" data-esph="p. ej. Finca El Paraíso">
+    <label for="origin" data-es="Origen">Origin</label>
+    <input type="text" id="origin" list="olist" placeholder="Country, region, farm" data-esph="País, región, finca">
+    <div class="prof" id="prof" hidden></div>
+    <label for="variety" data-es="Variedad">Variety</label>
+    <input type="text" id="variety" list="vlist" placeholder="e.g. Bourbon, Geisha" data-esph="p. ej. Bourbon, Geisha">
+    <datalist id="olist"></datalist><datalist id="vlist"></datalist>
+
+    <span class="lab" data-es="Proceso">Processing</span>
+    <div class="seg" id="process"></div>
+
+    <label for="notes" data-es="Notas de cata">Tasting notes</label>
+    <input type="text" id="notes" placeholder="As printed on the bag: peach, cocoa…" data-esph="Como en la bolsa: melocotón, cacao…">
+    <div class="row2">
+      <div><label for="acid"><span data-es="Acidez">Acidity</span> <span class="val" id="acidV"></span></label><input type="range" id="acid" min="0" max="3" step="0.5"></div>
+      <div><label for="body"><span data-es="Cuerpo">Body</span> <span class="val" id="bodyV"></span></label><input type="range" id="body" min="0" max="3" step="0.5"></div>
+    </div>
+    <p class="note" id="abnote" style="margin-top:0"></p>
+
+    <label for="roast"><span data-es="Nivel de tueste">Roast level</span> <span class="val" id="roastV"></span></label>
+    <input type="range" id="roast" min="0" max="4" step="1">
+    <div class="ends"><span data-es="Claro">Light</span><span data-es="Oscuro">Dark</span></div>
+
+    <div class="row2">
+      <div><label for="alt" data-es="Altitud (m)">Altitude (m)</label><input type="number" id="alt" min="300" max="2600" step="50" inputmode="numeric"></div>
+      <div><label for="age" data-es="Días desde el tueste">Days since roast</label><input type="number" id="age" min="0" max="365" step="1" inputmode="numeric"></div>
+    </div>
+
+    <label for="goal"><span data-es="Taza que buscas">Cup you want</span> <span class="val" id="goalV"></span></label>
+    <input type="range" id="goal" min="-1" max="1" step="0.5">
+    <div class="ends"><span data-es="Más redonda, dulce">Rounder, sweeter</span><span data-es="Más brillante, limpia">Brighter, clearer</span></div>
+
+    <label class="chk" for="decaf"><input type="checkbox" id="decaf"> <span data-es="Descafeinado">Decaf</span></label>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <span class="seg" id="units">
+        <input type="radio" name="u" id="uC" value="C"><label for="uC">°C</label>
+        <input type="radio" name="u" id="uF" value="F"><label for="uF">°F</label>
+      </span>
+      <button type="button" class="btn" id="reset" data-es="Volver al ejemplo">Reset to example</button>
+    </div>
+    <p class="note" id="sample" data-es="Ejemplo cargado: un etíope lavado de tueste claro. Escribe encima los datos de tu bolsa; las recetas se actualizan al momento.">Example loaded: a washed light-roast Ethiopian. Type your own bag’s details over it; the recipes update as you go.</p>
+  </form>
+
+  <section id="card" aria-label="Brew card">
+    <div class="lbl" id="lbl"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="hero">
+      <div class="fig"><svg id="pic" viewBox="0 0 220 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Brewer illustration"></svg></div>
+      <div class="nums" id="nums"></div>
+    </div>
+    <div class="ruler">
+      <div class="k" data-es="Tamaño de molienda">Grind size</div>
+      <div class="bar" id="bar"></div>
+      <div class="grinders" id="grinders"></div>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn" id="copy" data-es="Copiar receta">Copy recipe</button>
+      <span class="sub" id="copied" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section id="steps">
+    <div class="panel">
+      <h2 id="stepsH" style="margin-bottom:6px"></h2>
+      <div id="rest"></div>
+      <ol class="list" id="list"></ol>
+    </div>
+    <div class="two">
+      <div class="panel"><h3 data-es="Por qué estos números">Why these numbers</h3><ul class="why" id="why"></ul></div>
+      <div class="panel"><h3 data-es="Si sabe…">If it tastes…</h3><div class="fix" id="fix"></div></div>
+    </div>
+  </section>
+</div>
+
+<section class="band ref">
+  <div class="wrap">
+    <h2 data-es="Qué hacen el origen, el tueste y el proceso en la extracción">What origin, roast and process do to extraction</h2>
+    <p style="max-width:70ch" data-es="Los granos densos, cultivados en altura y de tueste claro, ceden su sabor despacio: muele más fino, usa agua más caliente y una proporción más larga. Los granos de menor altitud, los tuestes oscuros, los naturales y los descafeinados son más porosos y solubles: muele más grueso y usa agua menos caliente, o se amargan enseguida.">Dense beans, grown high and roasted light, give up their flavour slowly: grind finer, use hotter water, run a longer ratio. Lower-grown beans, dark roasts, naturals and decafs are more porous and soluble: go coarser and cooler, or they turn bitter fast.</p>
+    <div class="scroll" style="margin-top:20px">
+      <table class="stack" id="otable"><thead><tr><th data-es="Origen">Origin</th><th data-es="Altitud típica">Typical altitude</th><th data-es="Proceso habitual">Usual process</th><th data-es="Perfil en taza">Cup character</th><th data-es="Nota de preparación">Brewing note</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="tips">
+      <div><h3 data-es="Agua">Water</h3><p data-es="El café es en torno a un 98 % agua. Busca una dureza total de 50–150 ppm con algo de alcalinidad (unos 40 ppm). El agua filtrada, o destilada con un sobre de minerales, es mejor que un agua del grifo muy dura, que apaga la acidez y llena de cal las máquinas.">Coffee is about 98% water. Aim for 50–150 ppm total hardness with some buffer (about 40 ppm alkalinity). Filtered tap or a mineral packet in distilled water beats straight hard tap water, which mutes acidity and scales machines.</p></div>
+      <div><h3 data-es="Reposo">Resting</h3><p data-es="El café recién tostado libera CO₂ que repele el agua. En filtro suele estar en su mejor momento entre los días 5 y 30 tras el tueste; en espresso, entre el 7 y el 35. Los tuestes claros suelen pedir más reposo. Congela porciones herméticas para parar el reloj.">Fresh beans release CO₂ that pushes water away. Filter is usually best from about 5 to 30 days after roast, espresso from about 7 to 35. Light roasts often need the longer rest. Freeze airtight portions to stop the clock.</p></div>
+      <div><h3 data-es="Cambia una sola cosa">Change one thing</h3><p data-es="Ajusta primero la molienda, luego la proporción y después la temperatura. Prueba, mueve un paso, vuelve a probar. Una báscula y un temporizador importan más que cualquier accesorio.">Dial in by grind first, then ratio, then temperature. Taste, move one step, taste again. A scale and a timer matter more than any gadget.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band about" id="about">
+  <div class="wrap abt">
+    <div>
+      <h2 data-es="Acerca de">About</h2>
+      <p data-es='Best Coffee Cup lo ha hecho <a href="https://pacocp.es">Francisco Carrillo-Perez</a> (Paco)'>Best Coffee Cup was made by <a href="https://pacocp.es">Francisco Carrillo-Perez</a> (Paco)</p>
+      <p class="plinks"><a href="https://pacocp.es">pacocp.es</a><a href="https://github.com/pacocp">GitHub</a></p>
+      <p class="note" data-es="Las recetas son puntos de partida, no leyes: cada molinillo, máquina y café es distinto, y los clics de molinillo son aproximados. Los pasos de V60 y AeroPress siguen técnicas de especialidad muy extendidas; los ajustes de extracción combinan lo que dicen estas fuentes.">The recipes are starting points, not laws: every grinder, machine and bean differs, and grinder click numbers are approximate. The V60 and AeroPress steps follow widely shared specialty techniques; the extraction adjustments combine the guidance in these sources.</p>
+    </div>
+    <div>
+      <h3 data-es="Fuentes (en inglés)">Sources</h3>
+      <ul class="src">
+        <li><a href="https://perfectdailygrind.com/2019/10/how-to-adjust-your-brewing-recipe-for-coffee-roast-level/">How to adjust your brewing recipe for coffee roast level</a> <span>Perfect Daily Grind</span></li>
+        <li><a href="https://perfectdailygrind.com/2018/10/how-does-elevation-affect-your-ideal-coffee-brew-temperature/">How does elevation affect your ideal coffee brew temperature?</a> <span>Perfect Daily Grind</span></li>
+        <li><a href="https://clivecoffee.com/blogs/learn/your-coffee-bag-can-help-you-be-a-better-barista">Your coffee bag can help you be a better barista</a> <span>Clive Coffee</span></li>
+        <li><a href="https://clivecoffee.com/blogs/learn/how-to-brew-dark-medium-and-light-roast-coffees">How to brew dark, medium and light roast coffees</a> <span>Clive Coffee</span></li>
+        <li><a href="https://clivecoffee.com/blogs/learn/how-water-temperature-affects-espresso-extraction-clive-coffee">How water temperature affects espresso extraction</a> <span>Clive Coffee</span></li>
+        <li><a href="https://completehomebarista.com/faqs/brewing-methods/espresso-technique/adjust-for-different-roast-levels/">Adjusting espresso for roast levels</a> <span>Complete Home Barista</span></li>
+        <li><a href="https://completehomebarista.com/guides/light-vs-dark-roast-espresso/">Light roast vs dark roast espresso</a> <span>Complete Home Barista</span></li>
+        <li><a href="https://completehomebarista.com/guides/use-moka-pot-best-coffee/">How to use a moka pot for the best coffee</a> <span>Complete Home Barista</span></li>
+        <li><a href="https://www.seattlecoffeegear.com/blogs/learning-center/working-with-light-roast-espresso">Working with light roast espresso</a> <span>Seattle Coffee Gear</span></li>
+        <li><a href="https://coffeebros.com/blogs/coffee/how-to-dial-in-any-espresso">How to dial in any espresso</a> <span>Coffee Bros</span></li>
+        <li><a href="https://www.home-barista.com/tips/brew-temperature-for-different-roast-levels-t33213.html">Brew temperature for different roast levels (forum)</a> <span>Home-Barista.com</span></li>
+        <li><a href="https://www.home-barista.com/brewing/7400-feet-elevation-brewing-tips-t102139.html">7400 feet elevation brewing tips (forum)</a> <span>Home-Barista.com</span></li>
+        <li><a href="https://www.americastestkitchen.com/articles/7952-how-to-brew-coffee-troubleshoot">How to brew coffee: troubleshooting</a> <span>America's Test Kitchen</span></li>
+        <li><a href="https://huffingtonpost.co.uk/entry/james-hoffmann-moka-pot-coffee-routine_uk_673b1cc9e4b0ebe12e36b57d">James Hoffmann's moka pot routine</a> <span>HuffPost</span></li>
+        <li><a href="https://www.stumptowncoffee.com/blogs/news/how-to-brew-in-a-moka-pot">How to brew in a moka pot</a> <span>Stumptown Coffee</span></li>
+        <li><a href="https://driftaway.coffee/making-stovetop-coffee/">The complete guide to making stovetop coffee</a> <span>Driftaway Coffee</span></li>
+        <li><a href="https://www.batchcoffee.co.uk/coffeeguides/how-to-use-mokapot-coffee">How to use a moka pot</a> <span>Batch Coffee</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">© 2026 Francisco Carrillo-Perez. <a href="#about" data-es="Acerca de y fuentes">About and sources</a></div>
+</footer>
+
+<script>
+{
+const ORIG={
+ ethiopia:{n:'Ethiopia',ne:'Etiopía',alt:2000,p:'washed',acid:3,body:1,notes:['Jasmine, bergamot, peach, tea-like','Jazmín, bergamota, melocotón, como un té'],tip:['Delicate florals; filter methods show it best. Dense: push extraction.','Floral y delicado; brilla en filtro. Denso: empuja la extracción.']},
+ kenya:{n:'Kenya',ne:'Kenia',alt:1800,p:'washed',acid:3,body:2,notes:['Blackcurrant, grapefruit, juicy, savoury edge','Grosella negra, pomelo, jugoso, punto salado'],tip:['Very bright and dense. Finer and hotter; great as filter or a long espresso.','Muy brillante y denso. Más fino y más caliente; ideal en filtro o en un espresso largo.']},
+ colombia:{n:'Colombia',ne:'Colombia',alt:1700,p:'washed',acid:2,body:2,notes:['Caramel, red apple, cocoa, balanced','Caramelo, manzana roja, cacao, equilibrado'],tip:['An all-rounder that works in every brewer.','Todoterreno: funciona en cualquier cafetera.']},
+ brazil:{n:'Brazil',ne:'Brasil',alt:1100,p:'natural',acid:1,body:3,notes:['Chocolate, hazelnut, low acidity, heavy body','Chocolate, avellana, acidez baja, mucho cuerpo'],tip:['Low density, extracts fast. Classic espresso and moka base: go coarser, cooler.','Poco denso, extrae rápido. Base clásica de espresso y moka: más grueso y menos caliente.']},
+ guatemala:{n:'Guatemala',ne:'Guatemala',alt:1600,p:'washed',acid:2,body:2,notes:['Milk chocolate, toffee, orange','Chocolate con leche, toffee, naranja'],tip:['Sweet and structured; excellent espresso.','Dulce y estructurado; espresso excelente.']},
+ costarica:{n:'Costa Rica',ne:'Costa Rica',alt:1500,p:'honey',acid:2,body:2,notes:['Honey, apricot, clean sweetness','Miel, albaricoque, dulzor limpio'],tip:['Honey process adds body; slightly coarser than a washed lot.','El proceso honey aporta cuerpo; algo más grueso que un lavado.']},
+ panama:{n:'Panama',ne:'Panamá',alt:1700,p:'washed',acid:3,body:1,notes:['Geisha florals, papaya, lime','Florales de Geisha, papaya, lima'],tip:['Brew it as filter, hot and clear, to keep the perfume.','Prepáralo en filtro, caliente y limpio, para conservar el perfume.']},
+ peru:{n:'Peru',ne:'Perú',alt:1600,p:'washed',acid:1.5,body:2,notes:['Brown sugar, nuts, soft citrus','Azúcar moreno, frutos secos, cítrico suave'],tip:['Gentle and sweet; forgiving in AeroPress and moka.','Suave y dulce; agradecido en AeroPress y moka.']},
+ honduras:{n:'Honduras',ne:'Honduras',alt:1400,p:'washed',acid:2,body:2,notes:['Caramel, stone fruit, cocoa','Caramelo, fruta de hueso, cacao'],tip:['Medium density; standard recipes fit.','Densidad media; las recetas estándar encajan.']},
+ salvador:{n:'El Salvador',ne:'El Salvador',alt:1300,p:'washed',acid:1.5,body:2,notes:['Milk chocolate, soft red fruit','Chocolate con leche, fruta roja suave'],tip:['Round and sweet; lovely as espresso.','Redondo y dulce; precioso en espresso.']},
+ rwanda:{n:'Rwanda',ne:'Ruanda',alt:1700,p:'washed',acid:2.5,body:2,notes:['Red berries, black tea, orange','Frutos rojos, té negro, naranja'],tip:['Bright and juicy; shines in V60.','Brillante y jugoso; luce en V60.']},
+ burundi:{n:'Burundi',ne:'Burundi',alt:1750,p:'washed',acid:2.5,body:2,notes:['Cranberry, hibiscus, cane sugar','Arándano rojo, hibisco, azúcar de caña'],tip:['Like Rwanda: high, dense, bright.','Como Ruanda: alto, denso, brillante.']},
+ sumatra:{n:'Indonesia (Sumatra)',ne:'Indonesia (Sumatra)',alt:1300,p:'wethulled',acid:.5,body:3,notes:['Earthy, cedar, dark chocolate, syrupy','Terroso, cedro, chocolate negro, almibarado'],tip:['Wet-hulled and porous: coarser and cooler, or it turns harsh.','Wet-hulled y poroso: más grueso y menos caliente, o se vuelve áspero.']},
+ yemen:{n:'Yemen',ne:'Yemen',alt:2000,p:'natural',acid:2,body:3,notes:['Wine, dried fruit, spice','Vino, fruta pasa, especias'],tip:['Complex natural; AeroPress balances body and fruit.','Natural complejo; la AeroPress equilibra cuerpo y fruta.']},
+ india:{n:'India',ne:'India',alt:1100,p:'washed',acid:1,body:3,notes:['Spice, cocoa, low acidity','Especias, cacao, acidez baja'],tip:['Heavy and low-acid; built for espresso and moka.','Con cuerpo y poca acidez; hecho para espresso y moka.']},
+ mexico:{n:'Mexico',ne:'México',alt:1300,p:'washed',acid:1.5,body:2,notes:['Nutty, cocoa, gentle citrus','Frutos secos, cacao, cítrico suave'],tip:['Easy-going; good in any brewer.','Fácil; bueno en cualquier cafetera.']}
+};
+const PROC={
+ washed:[['Washed','Lavado'],0,['Washed coffees taste clean and bright and extract at the standard rate.','Los lavados son limpios y brillantes y extraen a ritmo normal.']],
+ honey:[['Honey','Honey'],.15,['Honey process leaves some fruit on the bean: a bit more body and solubility.','El proceso honey deja parte del mucílago en el grano: algo más de cuerpo y solubilidad.']],
+ natural:[['Natural','Natural'],.3,['Naturals dry inside the fruit; they are fruitier and extract a little faster, so slightly coarser and cooler.','Los naturales se secan dentro del fruto; son más afrutados y extraen algo más rápido, así que un poco más grueso y menos caliente.']],
+ anaerobic:[['Anaerobic','Anaeróbico'],.35,['Anaerobic fermentations are very soluble and intense; back off temperature to avoid boozy harshness.','Las fermentaciones anaeróbicas son muy solubles e intensas; baja la temperatura para evitar notas alcohólicas ásperas.']],
+ wethulled:[['Wet-hulled','Wet-hulled'],.5,['Wet-hulled beans are porous and low in density: coarser and cooler keeps them from turning muddy.','Los wet-hulled son porosos y poco densos: más grueso y menos caliente evita que queden turbios.']],
+ other:[['Other / unknown','Otro / no lo sé'],.1,['Process unknown: treated close to washed, with a little extra margin against bitterness.','Proceso desconocido: se trata casi como un lavado, con algo de margen contra el amargor.']]};
+const VAR=[
+ [/gesha|geisha/,'Geisha: perfumed and delicate; hot water and gentle pours keep the florals.','Geisha: perfumado y delicado; agua caliente y vertidos suaves conservan los florales.'],
+ [/sl ?28|sl ?34|ruiru|batian/,'SL28/SL34 family: dense, juicy beans that take a fine grind well.','Familia SL28/SL34: granos densos y jugosos que aguantan bien una molienda fina.'],
+ [/heirloom|landrace|autoctona|nativa|74110|74112|wolisho|kurume/,'Ethiopian landraces: small, dense beans; they reward a finer grind and hot water.','Variedades autóctonas etíopes: granos pequeños y densos; agradecen molienda más fina y agua caliente.'],
+ [/pacamara|maragogipe|maragogype/,'Large-bean variety: grind can look uneven; check for boulders and go a step finer if it runs fast.','Variedad de grano grande: la molienda puede salir irregular; vigila los trozos gruesos y afina un punto si corre rápido.'],
+ [/bourbon|borbon|typica|tipica/,'Bourbon and Typica: classic sweetness and structure; standard recipes suit them.','Bourbon y Typica: dulzor y estructura clásicos; las recetas estándar les van bien.'],
+ [/caturra|catuai|castillo|catimor|sarchimor/,'A hardy, productive variety: clean and balanced; standard recipes suit it.','Variedad resistente y productiva: limpia y equilibrada; las recetas estándar le van bien.'],
+ [/robusta|canephora|conilon/,'Robusta: more soluble, more caffeine, heavy body; best in espresso and moka, ground a little coarser.','Robusta: más soluble, más cafeína, mucho cuerpo; mejor en espresso y moka, molido algo más grueso.'],
+ [/eugenioides|laurina|mokka/,'A rare, low-acid variety: sweet and soft; keep extraction gentle.','Variedad rara y de baja acidez: dulce y suave; extracción delicada.']];
+const ACW=/citrus|lemon|lime|orange|grapefruit|berr|currant|cherry|floral|jasmine|bergamot|rose|peach|apricot|apple|pear|grape|tropical|mango|passion|pineapple|\btea\b|hibiscus|bright|juic|acid|wine|plum|lychee|kiwi|melon|stone fruit|nectarine|citric|limon|\blima\b|naranja|pomelo|mandarina|fresa|frambuesa|arandano|grosella|cereza|jazmin|bergamota|melocoton|durazno|albaricoque|manzana|\bpera\b|\buva|maracuya|pina|\bte\b|hibisco|brillante|jugos|vino|ciruela|lichi|melon|nectarina/g;
+const BDW=/chocolate|cocoa|cacao|\bnut|hazelnut|almond|caramel|toffee|molasses|syrup|earth|spice|tobacco|cedar|brown sugar|honey|cream|heavy|butter|malt|vanilla|dark|smok|roast|biscuit|bread|praline|fudge|frutos secos|nuez|avellana|almendra|melaza|almibar|jarabe|tierra|terros|especia|tabaco|cedro|panela|azucar moreno|\bmiel|crem|pesad|mantequilla|malta|vainilla|tostad|ahumad|galleta|\bpan\b|praline/g;
+const ALIAS={yirgacheffe:'ethiopia',sidam:'ethiopia',guji:'ethiopia',limu:'ethiopia',harrar:'ethiopia',huila:'colombia',narino:'colombia',cauca:'colombia',tolima:'colombia',antigua:'guatemala',huehuetenango:'guatemala',tarraz:'costarica',boquete:'panama',nyeri:'kenya',kirinyaga:'kenya',cerrado:'brazil',minas:'brazil',mogiana:'brazil',sumatra:'sumatra',indonesia:'sumatra',java:'sumatra',sulawesi:'sumatra',bali:'sumatra',cajamarca:'peru',chiapas:'mexico',oaxaca:'mexico',veracruz:'mexico',salvador:'salvador',costa:'costarica'};
+const ROAST=[['Light','Medium-light','Medium','Medium-dark','Dark'],['Claro','Medio-claro','Medio','Medio-oscuro','Oscuro']];
+const LIQ=['#a2622f','#82482a','#62341f','#432318','#2b160f'];
+const METH=[{id:'espresso',n:['Espresso','Espresso']},{id:'v60',n:['V60','V60']},{id:'aeropress',n:['AeroPress','AeroPress']},{id:'moka',n:['Moka pot','Moka']}];
+const BASE={espresso:250,moka:380,aeropress:520,v60:640};
+const DEF={name:'Konga',origin:'Ethiopia, Yirgacheffe',variety:'Heirloom',notes:'Jasmine, bergamot, peach',acid:3,body:1,manual:false,process:'washed',roast:0,alt:2000,age:12,goal:0,decaf:false,unit:'C',m:'v60',dose:{espresso:18,v60:15,aeropress:12,moka:1}};
+const MOKA=[{n:['1-cup','1 taza'],d:7,w:60},{n:['3-cup','3 tazas'],d:16,w:150},{n:['6-cup','6 tazas'],d:30,w:290},{n:['9-cup','9 tazas'],d:45,w:440}];
+let S;
+try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('bcc-v2')||'{}'))}catch(e){S=structuredClone(DEF)}
+const EXES={origin:'Etiopía, Yirgacheffe',notes:'Jazmín, bergamota, melocotón'};
+const defFor=l=>l==='es'?{...DEF,...EXES}:DEF;
+const KEYS=Object.keys(DEF).filter(k=>!['m','unit','dose'].includes(k));
+const isSample=l=>KEYS.every(k=>S[k]===defFor(l)[k]);
+if(S.lang!=='en'&&S.lang!=='es'){S.lang=/^es\b/i.test(navigator.language||'')?'es':'en';if(S.lang==='es'&&isSample('en'))Object.assign(S,EXES)}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('bcc-v2',JSON.stringify(S))}catch(e){}};
+const ES=()=>S.lang==='es';
+const L=(en,es)=>ES()?es:en;
+const T=a=>a[ES()?1:0];
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const deg=c=>S.unit==='F'?Math.round(c*9/5+32)+' °F':Math.round(c)+' °C';
+const num=n=>n.toLocaleString(ES()?'es-ES':'en-US');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fold=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const oname=o=>ES()?o.ne:o.n;
+function match(t){t=fold(t).trim();if(t.length<3)return null;
+  for(const[k,v]of Object.entries(ALIAS))if(t.includes(k))return v;
+  for(const[k,o]of Object.entries(ORIG))for(const nm of [o.n,o.ne]){const n=fold(nm).split(' (')[0];if(t.includes(n)||n.startsWith(t))return k}
+  return null}
+function guess(notes){const s=fold(notes),a=(s.match(ACW)||[]).length,b=(s.match(BDW)||[]).length;
+  return {acid:clamp(Math.round((1.2+a*.7-b*.3)*2)/2,0,3),body:clamp(Math.round((1.2+b*.7-a*.2)*2)/2,0,3)}}
+const LEVA=[['None','Low','Low','Medium','Medium','High','High'],['Nula','Baja','Baja','Media','Media','Alta','Alta']];
+const LEVB=[['None','Light','Light','Medium','Medium','Heavy','Heavy'],['Nulo','Ligero','Ligero','Medio','Medio','Denso','Denso']];
+const GOAL=[['Rounder','Bit rounder','Balanced','Bit brighter','Brighter'],['Redonda','Algo más redonda','Equilibrada','Algo más brillante','Brillante']];
+
+$('vlist').innerHTML=['Bourbon','Typica','Caturra','Catuaí','Castillo','Geisha','SL28','SL34','Pacamara','Heirloom','74110','Pink Bourbon','Sidra','Robusta'].map(v=>`<option value="${v}">`).join('');
+const stat=[...document.querySelectorAll('[data-es]')];stat.forEach(el=>el.dataset.en=el.innerHTML);
+const phs=[...document.querySelectorAll('[data-esph]')];phs.forEach(el=>el.dataset.enph=el.placeholder);
+
+function applyLang(){
+  const es=ES(),i=es?1:0;
+  document.documentElement.lang=S.lang;
+  stat.forEach(el=>el.innerHTML=es?el.dataset.es:el.dataset.en);
+  phs.forEach(el=>el.placeholder=es?el.dataset.esph:el.dataset.enph);
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
+  $('olist').innerHTML=Object.values(ORIG).map(o=>`<option value="${oname(o)}">`).join('')+`<option value="${L('Blend','Mezcla')}">`;
+  $('process').innerHTML=Object.entries(PROC).map(([k,p])=>`<input type="radio" name="p" id="p-${k}" value="${k}"><label for="p-${k}">${p[0][i]}</label>`).join('');
+  $('otable').tBodies[0].innerHTML=Object.values(ORIG).map(o=>`<tr><td data-l="${L('Origin','Origen')}"><b>${oname(o)}</b></td><td data-l="${L('Altitude','Altitud')}" class="n">~${num(o.alt)} m</td><td data-l="${L('Process','Proceso')}">${PROC[o.p][0][i]}</td><td data-l="${L('Cup','Taza')}">${o.notes[i]}</td><td data-l="${L('Note','Nota')}">${o.tip[i]}</td></tr>`).join('');
+  $('card').setAttribute('aria-label',L('Brew card','Ficha de preparación'));
+  $('pic').setAttribute('aria-label',L('Brewer illustration','Ilustración de la cafetera'));
+}
+
+function model(){
+  const k=match(S.origin),ref=k?ORIG[k]:null,o={n:S.origin.trim()||L('Your coffee','Tu café'),acid:+S.acid,body:+S.body,ref},r=+S.roast,g=+S.goal;
+  const eR=[-1.2,-.6,0,.7,1.4][r];
+  const eA=clamp((1500-S.alt)/600*.5,-.6,.6);
+  const eP=PROC[S.process][1];
+  const eAge=S.age<5?-.2:S.age>45?.3:0;
+  const eD=S.decaf?.4:0;
+  const other=eA+eP+eAge+eD, e=eR+other;
+  const grind=id=>Math.round(BASE[id]*(1+.07*e)/5)*5;
+  const tAdj=-Math.round(other*1.6);
+  const R={};
+  {const d=S.dose.espresso,ra=[2.6,2.3,2,1.8,1.6][r]+g*.3,t=[30,29,28,26,24][r]+Math.round(-other*2);
+   R.espresso={dose:d,out:Math.round(d*ra),ratio:ra,temp:clamp([95,94,93,91,89][r]+tAdj,86,96),time:[t-3,t+3],pre:[8,6,5,3,2][r],grind:grind('espresso')}}
+  {const d=S.dose.v60,ra=[16.7,16.5,16,15.5,15][r]+g*.6,tot=[210,200,185,170,155][r]-Math.round(other*10);
+   R.v60={dose:d,water:Math.round(d*ra),ratio:ra,temp:clamp([99,97,94,91,88][r]+tAdj,84,100),total:tot,bloom:([45,45,40,35,30][r])+(S.age<7?15:0),grind:grind('v60')}}
+  {const d=S.dose.aeropress,ra=[17,16.5,16,15.5,15][r]+g*.6;
+   R.aeropress={dose:d,water:Math.round(d*ra),ratio:ra,temp:clamp([97,95,92,88,85][r]+tAdj,80,100),steep:[150,135,120,105,90][r]-Math.round(other*10),grind:grind('aeropress')}}
+  {const p=MOKA[S.dose.moka];
+   R.moka={pot:p,dose:p.d,water:p.w,ratio:p.w/p.d,grind:grind('moka'),heat:r>=3?['Low','Bajo']:['Medium-low','Medio-bajo']}}
+  const sc={
+    v60:1.4+o.acid*.7+(2-r)*.5+g*.5-(o.body-2)*.2,
+    aeropress:3.1+.15*(o.acid+o.body)-Math.abs(r-2)*.1,
+    espresso:1.5+o.body*.6+(r>=2?1:r*.4)-g*.3,
+    moka:.9+o.body*.6+r*.5-g*.4-o.acid*.2};
+  for(const k in sc)sc[k]=clamp(Math.round(sc[k]*2)/2,1,5);
+  return {o,r,g,e,eR,eA,eP,eAge,eD,other,R,sc};
+}
+
+function grindWords(um){const i=um<300?0:um<430?1:um<560?2:um<720?3:4;
+  return L(['fine, like table salt ground smaller','medium-fine, like fine sand','medium, like table salt','medium-coarse, like coarse sand','coarse, like sea salt'][i],['fina, como sal muy molida','media-fina, como arena fina','media, como sal de mesa','media-gruesa, como arena gruesa','gruesa, como sal marina'][i])}
+const grindIn=um=>L(grindWords(um),'en molienda '+grindWords(um));
+function clicks(um){return {cmd:Math.round(um/25),enc:clamp(Math.round(1+(um-200)/26),1,40)}}
+
+function pic(m,r){
+  const c=LIQ[r],ink='var(--ink)',fl='var(--panel)',ln='var(--line)';
+  const floor=`<ellipse cx="110" cy="226" rx="78" ry="8" fill="${ln}"/>`;
+  const drip=`<g class="drip"><path d="M110 0c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="${c}"/></g>`;
+  if(m==='v60')return floor+`
+   <rect x="58" y="138" width="104" height="86" rx="12" fill="${fl}" stroke="${ink}" stroke-width="3"/>
+   <rect x="62" y="172" width="96" height="48" rx="9" fill="${c}"/>
+   <rect x="62" y="172" width="96" height="6" fill="#fff" opacity=".18"/>
+   <rect x="64" y="142" width="8" height="74" rx="4" fill="#fff" opacity=".35"/>
+   <path d="M162 158c18 0 18 40 0 40" fill="none" stroke="${ink}" stroke-width="3"/>
+   <rect x="74" y="128" width="72" height="12" rx="4" fill="${ink}"/>
+   <g transform="translate(0,126)">${drip}</g>
+   <path d="M30 26h160l-62 100h-36z" fill="#e9eef0" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M110 26h80l-62 100h-18z" fill="#000" opacity=".1"/>
+   <path d="M44 34h132l-52 84h-28z" fill="#fff"/>
+   <path d="M60 46h100l-38 60h-24z" fill="${c}"/>
+   <path d="M60 46h100l-6 10h-88z" fill="#c8a27a" opacity=".55"/>
+   ${[0,1,2,3].map(i=>`<path d="M${70+i*24} 34 L${102+i*5} 116" stroke="${ln}" stroke-width="2"/>`).join('')}
+   <path d="M34 28h28" stroke="#fff" stroke-width="3" opacity=".7"/>`;
+  if(m==='aeropress')return floor+`
+   <path d="M56 170h108l-8 54H64z" fill="${fl}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M164 182c18 0 18 30 0 30" fill="none" stroke="${ink}" stroke-width="3"/>
+   <rect x="48" y="158" width="124" height="14" rx="5" fill="${ink}"/>
+   <rect x="66" y="58" width="88" height="102" rx="6" fill="#e9eef0" opacity=".9" stroke="${ink}" stroke-width="3"/>
+   <rect x="70" y="92" width="80" height="64" rx="3" fill="${c}"/>
+   <rect x="70" y="92" width="80" height="8" fill="#c8a27a" opacity=".6"/>
+   <rect x="112" y="62" width="38" height="94" fill="#000" opacity=".08"/>
+   <rect x="74" y="64" width="6" height="88" rx="3" fill="#fff" opacity=".6"/>
+   ${[1,2,3,4].map(i=>`<path d="M136 ${154-i*16}h10" stroke="${ink}" stroke-width="2"/><text x="132" y="${158-i*16}" font-size="9" text-anchor="end" fill="${ink}" font-family="Work Sans">${i}</text>`).join('')}
+   <rect x="74" y="20" width="72" height="40" rx="4" fill="#5d6870" stroke="${ink}" stroke-width="3"/>
+   <rect x="62" y="12" width="96" height="12" rx="5" fill="${ink}"/>
+   <rect x="112" y="24" width="32" height="34" fill="#000" opacity=".15"/>`;
+  if(m==='moka')return floor+`
+   <path d="M64 224l14-70h64l14 70z" fill="#c9ced2" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M110 154h32l14 70h-46z" fill="#000" opacity=".14"/>
+   <path d="M80 160l-10 58" stroke="#fff" stroke-width="4" opacity=".6"/>
+   <rect x="74" y="144" width="72" height="12" rx="2" fill="#8d959b" stroke="${ink}" stroke-width="3"/>
+   <path d="M78 144l-12-84h88l-12 84z" fill="#c9ced2" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M110 60h44l-12 84h-32z" fill="#000" opacity=".14"/>
+   <path d="M76 68l9 70" stroke="#fff" stroke-width="4" opacity=".6"/>
+   <path d="M66 60L50 44h12l8 8z" fill="#c9ced2" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M60 52h-6" stroke="${c}" stroke-width="5"/>
+   <path d="M64 52l-6-8h96l-6 8z" fill="#8d959b" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <circle cx="110" cy="36" r="7" fill="${ink}"/>
+   <path d="M154 70h22c6 0 8 4 7 10l-10 60c-1 5-4 7-9 7h-14" fill="none" stroke="${ink}" stroke-width="10" stroke-linecap="round"/>
+   <path d="M98 194l12-12 12 12-12 12z" fill="#8d959b"/>`;
+  return floor+`
+   <path d="M76 176h68l-6 44c-1 4-4 6-8 6h-40c-4 0-7-2-8-6z" fill="${fl}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M144 186c14 0 14 24 0 24" fill="none" stroke="${ink}" stroke-width="3"/>
+   <ellipse cx="110" cy="180" rx="32" ry="5" fill="#c8915a"/>
+   <ellipse cx="104" cy="179" rx="10" ry="2" fill="#e8bf8f" opacity=".7"/>
+   <rect x="20" y="30" width="180" height="26" rx="6" fill="#5d6870" stroke="${ink}" stroke-width="3"/>
+   <rect x="110" y="34" width="86" height="18" fill="#000" opacity=".15"/>
+   <path d="M70 56h80l-6 30H76z" fill="#c9ced2" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M150 64l56 4c6 0 6 14 0 14l-58 4z" fill="${ink}"/>
+   <path d="M96 86h28v10H96z" fill="#8d959b" stroke="${ink}" stroke-width="3"/>
+   <path d="M100 96v6M120 96v6" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
+   <path d="M100 104L102 176M120 104L118 176" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
+   <path d="M76 60l2 22" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+}
+
+function steps(m,x,M){
+  const P=L('Prep','Antes');
+  if(m==='v60'){const b=Math.round(x.dose*(S.age<7?3:2.5)),p1=Math.round(x.water*.6),bt=x.bloom,fresh=S.age<7;
+   return [
+    [P,L('Heat water','Calienta el agua'),L(`Bring water to ${deg(x.temp)}. Rinse the paper filter with hot water, then discard that water and preheat your cup.`,`Calienta el agua a ${deg(x.temp)}. Enjuaga el filtro de papel con agua caliente, tira esa agua y precalienta la taza.`)],
+    [P,L('Grind and level','Muele y nivela'),L(`Grind ${x.dose} g ${grindIn(x.grind)}. Tip into the cone, shake flat and make a small well in the centre.`,`Muele ${x.dose} g ${grindIn(x.grind)}. Échalo en el cono, agítalo para nivelar y haz un pequeño hueco en el centro.`)],
+    ['0:00','Bloom',L(`Pour ${b} g of water, enough to wet every ground. Swirl the cone so no dry pockets remain.${fresh?' Your beans are fresh, so the bloom gets extra water and time to let CO₂ escape.':''}`,`Vierte ${b} g de agua, lo justo para mojar todo el café. Gira el cono para que no queden zonas secas.${fresh?' Tu café es muy fresco, así que el bloom lleva más agua y tiempo para que escape el CO₂.':''}`)],
+    [mmss(bt),L('First main pour','Primer vertido'),L(`Pour steadily in small circles up to ${p1} g, finishing by ${mmss(bt+30)}.`,`Vierte de forma constante en círculos pequeños hasta ${p1} g, terminando en ${mmss(bt+30)}.`)],
+    [mmss(bt+30),L('Second pour','Segundo vertido'),L(`Pour gently to ${x.water} g by ${mmss(bt+60)}. Keep the stream low and avoid the paper walls.`,`Vierte con suavidad hasta ${x.water} g antes de ${mmss(bt+60)}. Mantén el chorro bajo y evita las paredes del papel.`)],
+    [mmss(bt+60),L('Settle','Asienta'),L('Give one light stir round the edge, then a gentle swirl so the bed drains flat.','Remueve una vez con suavidad por el borde y luego gira un poco para que la cama quede plana.')],
+    [mmss(x.total),L('Done','Listo'),L(`Drawdown should finish around ${mmss(x.total-15)} to ${mmss(x.total+15)}. Faster than that: grind finer. Slower: coarser.`,`El filtrado debería terminar entre ${mmss(x.total-15)} y ${mmss(x.total+15)}. Si acaba antes: muele más fino. Si tarda más: más grueso.`)]];}
+  if(m==='aeropress')return [
+    [P,L('Heat water','Calienta el agua'),L(`Bring water to ${deg(x.temp)}. Rinse the paper in the cap, assemble the AeroPress standing on your mug.`,`Calienta el agua a ${deg(x.temp)}. Enjuaga el papel en la tapa y monta la AeroPress de pie sobre la taza.`)],
+    [P,L('Grind','Muele'),L(`Grind ${x.dose} g ${grindIn(x.grind)} and add it to the chamber.`,`Muele ${x.dose} g ${grindIn(x.grind)} y échalo en la cámara.`)],
+    ['0:00',L('Pour','Vierte'),L(`Pour all ${x.water} g of water quickly to wet everything. Insert the plunger about 1 cm to hold a vacuum so nothing drips.`,`Vierte los ${x.water} g de agua de una vez para mojarlo todo. Mete el émbolo 1 cm para hacer vacío y que no gotee.`)],
+    [mmss(x.steep-30),L('Swirl','Gira'),L('Pick up brewer and mug together and give one gentle swirl to settle the grounds.','Levanta la cafetera y la taza juntas y gíralas suavemente una vez para asentar el café.')],
+    [mmss(x.steep),L('Press','Presiona'),L('Press slowly for about 30 seconds. Stop when you hear the hiss; the last drops are the harshest.','Presiona despacio unos 30 segundos. Para cuando oigas el silbido; las últimas gotas son las más ásperas.')],
+    [mmss(x.steep+30),L('Done','Listo'),M.r>=3?L('Dark roasts can be diluted with 30–50 g hot water if it tastes heavy.','En tuestes oscuros puedes diluir con 30–50 g de agua caliente si resulta pesado.'):L('Let it cool a few minutes; fruit and sweetness open up as it drops below 60°C.','Déjalo enfriar unos minutos; la fruta y el dulzor se abren por debajo de 60 °C.')]];
+  if(m==='espresso')return [
+    [P,L('Warm up','Calienta la máquina'),L(`Let the machine heat for at least 20 minutes with the portafilter locked in. Set brew temperature to ${deg(x.temp)}. Flush the group.`,`Deja que la máquina se caliente al menos 20 minutos con el portafiltro puesto. Ajusta la temperatura a ${deg(x.temp)}. Purga el grupo.`)],
+    [P,L('Dose and prep','Dosis y preparación'),L(`Grind ${x.dose} g ${grindIn(x.grind)} into a dry basket. Break up clumps with a needle tool (WDT), level, and tamp flat.`,`Muele ${x.dose} g ${grindIn(x.grind)} en un cacillo seco. Deshaz los grumos con una aguja (WDT), nivela y apisona plano.`)],
+    ['0:00',L('Pre-infuse','Preinfusión'),L(`Start the shot. If your machine allows, pre-infuse at low pressure for about ${x.pre} s${M.r<=1?': light roasts need it to wet evenly':''}.`,`Empieza el shot. Si tu máquina lo permite, preinfusiona a baja presión unos ${x.pre} s${M.r<=1?': los tuestes claros lo necesitan para mojarse por igual':''}.`)],
+    [`${x.time[0]}–${x.time[1]} s`,L('Stop at yield','Para en el peso'),L(`Stop at ${x.out} g in the cup (1:${x.ratio.toFixed(1)}). Weigh the drink, not the volume; crema hides how much is there.`,`Para en ${x.out} g en taza (1:${x.ratio.toFixed(1)}). Pesa la bebida, no el volumen; la crema engaña.`)],
+    [L('Taste','Prueba'),L('Dial in','Ajusta'),L('Sour and thin: grind finer, or run a longer ratio. Bitter and dry: grind coarser, or stop earlier. Change one thing per shot.','Ácido y aguado: muele más fino o alarga la proporción. Amargo y seco: más grueso o corta antes. Cambia una sola cosa por shot.')]];
+  return [
+    [P,L('Hot water in the base','Agua caliente en la base'),L(`Boil the kettle and fill the base with about ${x.water} g of just-off-boil water, up to just below the safety valve. Hot water shortens time on the stove so the coffee doesn't cook.`,`Hierve agua y llena la base con unos ${x.water} g recién hervida, justo por debajo de la válvula. El agua caliente acorta el tiempo al fuego y el café no se cuece.`)],
+    [P,L('Fill the basket','Llena el filtro'),L(`Grind ${x.dose} g ${grindIn(x.grind)}. Fill the basket loosely to the top and level with a finger. Do not tamp. Wipe the rim clean.`,`Muele ${x.dose} g ${grindIn(x.grind)}. Llena el filtro sin apretar hasta arriba y nivela con el dedo. No apisones. Limpia el borde.`)],
+    ['0:00',L('On the heat','Al fuego'),L(`Screw the pot together using a towel (the base is hot). Put it on ${T(x.heat).toLowerCase()} heat with the lid open.`,`Enrosca la cafetera con un paño (la base quema). Ponla a fuego ${T(x.heat).toLowerCase()} con la tapa abierta.`)],
+    ['~1:30',L('Slow flow','Flujo lento'),L('Coffee should rise as a slow, honey-coloured stream. If it spurts, turn the heat down or lift the pot off for a moment.','El café debe subir como un hilo lento color miel. Si salpica, baja el fuego o retírala un momento.')],
+    ['~3:00',L('Stop early','Corta a tiempo'),L('When the stream turns pale and starts to gurgle, take it off and cool the base under cold running water. This stops the bitter last part.','Cuando el chorro se aclare y empiece a borbotear, retírala y enfría la base bajo el grifo. Así evitas la parte final, la más amarga.')],
+    [L('Serve','Sirve'),L('Stir and pour','Remueve y sirve'),L(`Stir in the top chamber before pouring; the first and last coffee taste different. About ${Math.round(x.water*.7)} g in the cup.`,`Remueve en la parte de arriba antes de servir; el primer y el último café saben distinto. Unos ${Math.round(x.water*.7)} g en taza.`)]];
+}
+
+function why(m,x,M){
+  const w=[],o=M.o,rn=T(ROAST)[M.r];
+  w.push(M.r<=1?L(`${rn} roast: dense and less soluble, so finer, hotter and a longer ratio to reach sweetness.`,`Tueste ${rn.toLowerCase()}: denso y menos soluble, así que más fino, más caliente y una proporción más larga para llegar al dulzor.`)
+    :M.r>=3?L(`${rn} roast: very soluble and already roasty, so coarser, cooler and shorter to avoid bitterness.`,`Tueste ${rn.toLowerCase()}: muy soluble y ya tostado, así que más grueso, menos caliente y más corto para evitar el amargor.`)
+    :L('Medium roast: the middle of every range; start with the classic recipe.','Tueste medio: el centro de cada rango; empieza por la receta clásica.'));
+  if(Math.abs(M.eA)>.1)w.push(S.alt>1500?L(`Grown at ${num(S.alt)} m: harder, denser beans; nudged finer and hotter.`,`Cultivado a ${num(S.alt)} m: granos más duros y densos; un poco más fino y más caliente.`):L(`Grown at ${num(S.alt)} m: softer, less dense beans; nudged coarser and cooler.`,`Cultivado a ${num(S.alt)} m: granos más blandos y menos densos; un poco más grueso y menos caliente.`));
+  w.push(T(PROC[S.process][2]));
+  if(S.decaf)w.push(L('Decaf: the decaffeination process makes beans more porous; coarser and a few degrees cooler.','Descafeinado: el proceso vuelve el grano más poroso; más grueso y unos grados menos.'));
+  if(M.g!==0)w.push(M.g>0?L('You want a brighter, clearer cup, so the ratio is a little longer.','Buscas una taza más brillante y limpia, así que la proporción es algo más larga.'):L('You want a rounder, sweeter cup, so the ratio is a little shorter for more body.','Buscas una taza más redonda y dulce, así que la proporción es algo más corta para ganar cuerpo.'));
+  if(o.acid>=2.5)w.push(L('High acidity: it suits filter, where the brightness reads as juicy. In espresso, a longer ratio keeps it from turning sour.','Acidez alta: le sienta bien el filtro, donde el brillo se nota jugoso. En espresso, una proporción más larga evita que salga ácido.'));
+  else if(o.body>=2.5&&o.acid<=1.5)w.push(L('Heavy body, low acidity: this is what espresso and moka pot do best.','Mucho cuerpo y poca acidez: justo lo que mejor hacen el espresso y la moka.'));
+  const vt=VAR.find(v=>v[0].test(fold(S.variety)));if(vt)w.push(ES()?vt[2]:vt[1]);
+  if(o.ref)w.push(`${oname(o.ref)}: ${T(o.ref.tip)}`);
+  return w;
+}
+
+const FIX={
+ espresso:[[['Sour, salty, thin','Grind finer, or raise temperature 1–2 °C'],['Ácido, salado, aguado','Muele más fino o sube la temperatura 1–2 °C']],[['Bitter, dry, ashy','Grind coarser, or stop the shot earlier'],['Amargo, seco, ceniciento','Muele más grueso o corta antes el shot']],[['Gushing fast','Grind much finer; check the dose'],['Sale muy rápido','Muele mucho más fino; revisa la dosis']],[['Channelling, spurts','Better WDT and a level tamp'],['Canalización, chorros','Mejor WDT y un apisonado nivelado']]],
+ v60:[[['Sour, hollow','Grind finer or pour hotter'],['Ácido, hueco','Muele más fino o vierte más caliente']],[['Bitter, drying','Grind coarser or pour cooler'],['Amargo, secante','Más grueso o agua menos caliente']],[['Drains too slow','Coarser; pour more gently to keep fines up'],['Filtra muy lento','Más grueso; vierte más suave para no remover los finos']],[['Flat, muddy','Less agitation; fresh paper rinse'],['Plano, turbio','Menos agitación; enjuaga bien el papel']]],
+ aeropress:[[['Sour, weak','Finer grind or a longer steep'],['Ácido, flojo','Más fino o una infusión más larga']],[['Bitter, harsh','Coarser, cooler, and stop at the hiss'],['Amargo, áspero','Más grueso, menos caliente y para al oír el silbido']],[['Hard to press','Coarser grind; press slower'],['Cuesta presionar','Más grueso; presiona más despacio']],[['Too strong','Dilute with hot water after pressing'],['Demasiado fuerte','Diluye con agua caliente al final']]],
+ moka:[[['Burnt, metallic','Lower heat; pull it off sooner'],['Quemado, metálico','Baja el fuego; retírala antes']],[['Sour, thin','Finer grind; keep the base hot'],['Ácido, aguado','Más fino; usa agua caliente en la base']],[['Spurting','Lower heat; never tamp the basket'],['Salpica','Baja el fuego; nunca apisones el filtro']],[['Very bitter','Coarser grind; cool the base when it gurgles'],['Muy amargo','Más grueso; enfría la base cuando borbotee']]]};
+
+function restNote(m){
+  const espresso=m==='espresso',r=+S.roast,lo=espresso?[14,10,7,5,4][r]:[7,6,5,4,3][r],hi=espresso?[45,35,28,21,18][r]:[40,35,30,25,21][r];
+  if(S.age<lo)return [L(`Day ${S.age} is early for this roast in ${espresso?'espresso':'this brewer'}. Best from day ${lo}: until then expect bubbly, uneven extraction and sharper acidity.`,`El día ${S.age} es pronto para este tueste en ${espresso?'espresso':'esta cafetera'}. Mejor a partir del día ${lo}: hasta entonces espera burbujas, extracción irregular y una acidez más punzante.`),true];
+  if(S.age>hi)return [L(`Day ${S.age} is past the peak (about day ${lo}–${hi}). Expect flatter flavour; grind a touch finer to compensate.`,`El día ${S.age} ya pasó su mejor momento (aprox. días ${lo}–${hi}). Espera un sabor más plano; afina un poco la molienda para compensar.`),true];
+  return [L(`Day ${S.age}: right in the window (about day ${lo}–${hi}).`,`Día ${S.age}: justo en su ventana (aprox. días ${lo}–${hi}).`),false];
+}
+
+function render(){
+  const M=model(),m=S.m,x=M.R[m],i=ES()?1:0,mn=T(METH.find(t=>t.id===m).n);
+  const setv=(id,v)=>{const el=$(id);if(document.activeElement!==el)el.value=v};
+  for(const id of ['name','origin','variety','notes','alt','age'])setv(id,S[id]);
+  $('acid').value=S.acid;$('body').value=S.body;$('acidV').textContent=LEVA[i][S.acid*2];$('bodyV').textContent=LEVB[i][S.body*2];
+  $('abnote').innerHTML=S.manual?L('Set by you.','Lo has fijado tú.')+` <button type="button" class="link" id="reguess">${L('Guess from notes','Estimar desde las notas')}</button>`:(S.notes.trim()?L('Guessed from your tasting notes. Move a slider to set it yourself.','Estimado a partir de tus notas de cata. Mueve un control para fijarlo tú.'):L('Add tasting notes and these are guessed for you, or set them yourself.','Añade notas de cata y se estiman solas, o fíjalas tú.'));
+  $('roast').value=S.roast;$('goal').value=S.goal;$('decaf').checked=S.decaf;
+  $('p-'+S.process).checked=true;$('u'+S.unit).checked=true;
+  const rn=ROAST[i][S.roast];
+  $('roastV').textContent=rn;
+  $('goalV').textContent=GOAL[i][(+S.goal+1)*2];
+  const rf=M.o.ref,pf=$('prof');pf.hidden=!S.origin.trim();
+  pf.innerHTML=rf?`<b>${L('Typical','Típico de')} ${esc(oname(rf))}</b>~${num(rf.alt)} m, ${PROC[rf.p][0][i].toLowerCase()}; ${esc(rf.notes[i].toLowerCase())}.${(S.alt!==rf.alt||S.process!==rf.p)?`<br><button type="button" class="btn" id="typ">${L('Use typical altitude and process','Usar altitud y proceso típicos')}</button>`:''}`:L('Not in the reference list, so the recipe relies on your altitude, process, roast and notes.','No está en la lista de referencia, así que la receta se basa en tu altitud, proceso, tueste y notas.');
+  const roastLbl=L(rn+' roast','Tueste '+rn.toLowerCase());
+  $('lbl').innerHTML=`<h2>${esc(S.name.trim()||M.o.n)}</h2><p>${[S.name.trim()?esc(M.o.n):'',esc(S.variety.trim()),PROC[S.process][0][i],roastLbl,num(S.alt)+' m'].filter(Boolean).join(', ')}${S.notes.trim()?` <span class="tn">${esc(S.notes.trim())}</span>`:''}</p>`;
+  const best=Object.entries(M.sc).sort((a,b)=>b[1]-a[1])[0][0];
+  $('tabs').innerHTML=METH.map(t=>{const s=Math.round(M.sc[t.id]);return `<button type="button" role="tab" class="tab" id="tab-${t.id}" aria-selected="${t.id===m}" data-m="${t.id}"><b>${T(t.n)}</b><span class="dots" aria-label="${L(`match ${s} of 5`,`encaje ${s} de 5`)}">${'●'.repeat(s)}${'○'.repeat(5-s)}</span>${t.id===best?`<span class="best">${L('best match','mejor opción')}</span>`:''}</button>`}).join('');
+  $('pic').innerHTML=pic(m,+S.roast);
+  const doseCtl=`<div class="step"><button type="button" data-d="-1" aria-label="${L('Less coffee','Menos café')}">−</button><button type="button" data-d="1" aria-label="${L('More coffee','Más café')}">+</button></div>`;
+  const ratio=L('ratio','proporción');
+  let cells;
+  if(m==='espresso')cells=[[L('Dose','Dosis'),`${x.dose}<small>g</small>`,L('basket size','tamaño del cacillo'),doseCtl],[L('Yield','Rendimiento'),`${x.out}<small>g</small>`,`${ratio} 1:${x.ratio.toFixed(1)}`],[L('Temperature','Temperatura'),deg(x.temp),L('at the group','en el grupo')],[L('Shot time','Tiempo'),`${x.time[0]}–${x.time[1]}<small>s</small>`,L(`incl. ~${x.pre} s pre-infusion`,`incl. ~${x.pre} s de preinfusión`)]];
+  else if(m==='moka')cells=[[L('Pot','Cafetera'),T(x.pot.n),L(`${x.dose} g coffee`,`${x.dose} g de café`),doseCtl],[L('Water','Agua'),`${x.water}<small>g</small>`,L('just off the boil','recién hervida')],[L('Heat','Fuego'),`<span class="w">${T(x.heat)}</span>`,L('lid open','tapa abierta')],[L('Time','Tiempo'),'3–5<small>min</small>',`${ratio} ~1:${x.ratio.toFixed(0)}`]];
+  else cells=[[L('Coffee','Café'),`${x.dose}<small>g</small>`,'',doseCtl],[L('Water','Agua'),`${x.water}<small>g</small>`,`${ratio} 1:${x.ratio.toFixed(1)}`],[L('Temperature','Temperatura'),deg(x.temp),x.temp>=99?L('just off the boil','recién hervida'):L('kettle setting','en el hervidor')],m==='v60'?[L('Total time','Tiempo total'),mmss(x.total),`bloom ${x.bloom} s`]:[L('Steep','Infusión'),mmss(x.steep),L('then press 30 s','y presiona 30 s')]];
+  $('nums').innerHTML=cells.map(c=>`<div><div class="k">${c[0]}</div><div class="big">${c[1]}</div>${c[2]?`<div class="sub">${c[2]}</div>`:''}${c[3]||''}</div>`).join('');
+  const lo=150,hi=900,pos=clamp((x.grind-lo)/(hi-lo)*100,6,94);
+  const zones=[['espresso','Espresso','#3a2016',160],['moka','Moka','#5a3322',140],['aeropress','AeroPress','#7d4b2e',130],['v60','V60','#a46a40',320]];
+  const tot=zones.reduce((a,z)=>a+z[3],0);
+  $('bar').innerHTML=zones.map(z=>`<span style="background:${z[0]===m?z[2]:'color-mix(in srgb,'+z[2]+' 55%,var(--line))'};flex:${z[3]/tot}">${z[1]}</span>`).join('')+`<div class="mk" style="left:${pos}%">${x.grind} µm<i></i></div>`;
+  const ck=clicks(x.grind),gw=grindWords(x.grind);
+  $('grinders').innerHTML=`<span><b>${gw[0].toUpperCase()+gw.slice(1)}</b></span><span>Comandante C40 <b>~${ck.cmd} ${L('clicks','clics')}</b></span>${m==='espresso'?`<span>${L('Use an espresso-capable grinder','Usa un molinillo apto para espresso')}</span>`:`<span>Baratza Encore <b>~${ck.enc}</b></span>`}`;
+  $('stepsH').textContent=L(mn+' steps','Pasos: '+mn);
+  const rs=restNote(m);$('rest').innerHTML=`<div class="rest${rs[1]?' warn':''}">${rs[0]}</div>`;
+  const st=steps(m,x,M);
+  $('list').innerHTML=st.map(s=>`<li><span class="t">${s[0]}</span><div><span class="t2">${s[1]}</span>${s[2]}</div></li>`).join('');
+  $('why').innerHTML=why(m,x,M).map(s=>`<li>${s}</li>`).join('');
+  $('fix').innerHTML=FIX[m].map(f=>`<b>${f[i][0]}</b><span>${f[i][1]}</span>`).join('');
+  $('sample').hidden=!isSample(S.lang);
+  window._recipe=[`${mn}: ${[S.name.trim(),M.o.n,S.variety.trim()].filter(Boolean).join(', ')}, ${PROC[S.process][0][i].toLowerCase()}, ${roastLbl.toLowerCase()}${S.notes.trim()?' ('+S.notes.trim()+')':''}`,...cells.map(c=>`${c[0]}: ${c[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}${c[2]?' ('+c[2]+')':''}`),`${L('Grind','Molienda')}: ~${x.grind} µm, ${gw} (Comandante ~${ck.cmd} ${L('clicks','clics')})`,'',...st.map(s=>`${s[0]} ${s[1]}: ${s[2]}`)].join('\n');
+  save();
+}
+
+function setLang(l){if(l!=='en'&&l!=='es')return;const was=isSample(S.lang);S.lang=l;if(was)Object.assign(S,{origin:defFor(l).origin,notes:defFor(l).notes});applyLang();render()}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
+function setMethod(m){if(!METH.some(t=>t.id===m))return;S.m=m;if(location.hash!=='#'+m)history.replaceState(null,'','#'+m);render()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setMethod(b.dataset.m)});
+$('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=METH.findIndex(t=>t.id===S.m),n=METH[(i+(e.key==='ArrowRight'?1:3))%4].id;setMethod(n);$('tab-'+n).focus()});
+$('nums').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,m=S.m;
+  if(m==='moka')S.dose.moka=clamp(S.dose.moka+d,0,MOKA.length-1);
+  else S.dose[m]=clamp(S.dose[m]+d,m==='espresso'?7:8,m==='espresso'?24:60);render()});
+for(const id of ['name','origin','variety'])$(id).addEventListener('input',e=>{S[id]=e.target.value.slice(0,80);render()});
+$('notes').addEventListener('input',e=>{S.notes=e.target.value.slice(0,160);if(!S.manual&&S.notes.trim())Object.assign(S,guess(S.notes));render()});
+for(const id of ['acid','body'])$(id).addEventListener('input',e=>{S[id]=+e.target.value;S.manual=true;render()});
+$('form').addEventListener('click',e=>{
+  if(e.target.id==='typ'){const rf=ORIG[match(S.origin)];if(rf){S.alt=rf.alt;S.process=rf.p;if(!S.notes.trim()&&!S.manual){S.acid=rf.acid;S.body=rf.body}}render()}
+  if(e.target.id==='reguess'){S.manual=false;if(S.notes.trim())Object.assign(S,guess(S.notes));render()}});
+$('process').addEventListener('change',e=>{S.process=e.target.value;render()});
+$('units').addEventListener('change',e=>{S.unit=e.target.value;render()});
+$('roast').addEventListener('input',e=>{S.roast=+e.target.value;render()});
+$('goal').addEventListener('input',e=>{S.goal=+e.target.value;render()});
+$('decaf').addEventListener('change',e=>{S.decaf=e.target.checked;render()});
+for(const id of ['alt','age'])$(id).addEventListener('change',e=>{const v=parseInt(e.target.value,10);if(!isNaN(v))S[id]=clamp(v,id==='alt'?300:0,id==='alt'?2600:365);render()});
+$('reset').addEventListener('click',()=>{const m=S.m,u=S.unit,l=S.lang;S=structuredClone(defFor(l));S.m=m;S.unit=u;S.lang=l;render()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window._recipe);$('copied').textContent=L('Recipe copied.','Receta copiada.')}catch(err){$('copied').textContent=L('Copy was blocked by the browser.','El navegador ha bloqueado la copia.')}setTimeout(()=>$('copied').textContent='',2500)});
+const fromHash=()=>{const h=location.hash.slice(1);if(METH.some(t=>t.id===h)&&h!==S.m){S.m=h;render()}};
+window.addEventListener('hashchange',fromHash);
+const h0=location.hash.slice(1);if(METH.some(t=>t.id===h0))S.m=h0;
+applyLang();
+render();
+}
+</script>
+</body>
+</html>
